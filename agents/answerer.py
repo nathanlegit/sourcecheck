@@ -9,6 +9,8 @@ load_dotenv() #reads .env and populated os.environ
 client = Anthropic() #looks for the anthropic api key in the environment on its own
 
 MODEL = "claude-sonnet-5-6" 
+MAX_TOKENS = 4096
+EFFORT = "medium"
 SYSTEM_PROMPT = Path("prompts/answerer_system.md").read_text(encoding="utf-8")
 
 def build_user_prompt(question: str, chunks: list[dict]) -> str:
@@ -24,9 +26,9 @@ def answer(question: str, chunks: list[dict]) -> str:
 
     response = client.messages.create(
         model = MODEL,
-        max_tokens = 4096,
+        max_tokens = MAX_TOKENS,
         thinking = {"type": "adaptive"},
-        output_config = {"effort": "medium"},
+        output_config = {"effort": EFFORT},
         system = SYSTEM_PROMPT,
         messages = [{"role": "user", "content": user_prompt}],
     )
