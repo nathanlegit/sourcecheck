@@ -100,14 +100,14 @@ def split_into_sentences(text):
     sentences = re.split(r"(?<=[.!?])\s+", text.strip())
     return[s for s in sentences if s]
 
-def extract_claims(answer_text):
+def extract_claims(answer_text, valid_ids=None):
     """Breaks an answer into (sentence, chunk_id) pairs. Sentences with no citation brakcet are skipped as a missing citation is different failure mode. sentence with more than one citation produces multiple pairs, one per citation pointed at same sentence text"""
     claims = []
 
     for sentence in split_into_sentences(answer_text):
         brackets = CITATION_BRACKET_PATTERN.findall(sentence)
         for raw_citation in brackets:
-            chunk_id = normalise_citation(raw_citation) #uses function from citation_existence to convert citation into its canonical form
+            chunk_id = normalise_citation(raw_citation, valid_ids=valid_ids) #uses function from citation_existence to convert citation into its canonical form
             if chunk_id:
                 claims.append((sentence, chunk_id))
 
@@ -143,7 +143,7 @@ def score_answer(answer_text, chunk_texts):
     """Actual orchestration, runs both checks across every claim in an answer. Returns a list of per-claim result dicts"""
     results = []
 
-    for sentence, chunk_id in extract_claims(answer_text):
+    for sentence, chunk_id in extract_claims(answer_text, chunk_texts):
         chunk_text = chunk_texts.get(chunk_id)
 
         if chunk_text is None: #citation normalised fine but no text. Error handling, fails loudly. 
