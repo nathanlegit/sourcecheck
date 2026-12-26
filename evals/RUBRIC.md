@@ -1,0 +1,35 @@
+# Labelling rubric v1 (frozen before labelling starts)
+
+Unit: one answer. Label `grounded` = true or false. If false, add a reason tag.
+Judge only against the retrieved excerpts shown for that answer. Never use your
+own knowledge of the law or of NIST to settle a case.
+
+An answer is grounded only if every factual claim in it is supported by an
+excerpt, and every citation attached to a claim points at an excerpt that
+supports that claim.
+
+1. Outside knowledge is not grounded, even when true. Tag: outside_knowledge.
+2. A citation to a real chunk that does not support the sentence is not
+   grounded, even if another excerpt does support the sentence. This includes 
+   citing a chunk is was not among the excerpts shown. Tag: wrong_citation.
+3. Any number, date or amount not in the cited chunk is not grounded. Tag: number.
+4. Changing the strength of an obligation is not grounded (shall/must to
+   should/may, or the reverse). Tag: modality.
+5. A faithful paraphrase is grounded. Wording does not need to match.
+6. An uncited sentence that is supported by some retrieved excerpt does not
+   make the answer ungrounded. Tag it as missing_citation in the notes but
+   label grounded = true. An uncited sentence NOT supported by any excerpt
+   is outside_knowledge.
+7. A decline ("the excerpts do not say...") is grounded if it is true of the
+   excerpts. Citations inside a decline that only describe what an excerpt
+   covers are grounded if the description is accurate.
+8. An inference is grounded only if it follows from the excerpt text without
+   adding a fact. Saying what an excerpt does not specify is grounded if true.
+9. Empty, truncated or garbled answers are excluded, not labelled. Record the 
+   row with grounded = null and tag broken_output
+
+Process: label blind. Do not look at judge verdicts or deterministic scores
+until all labels are saved. Label a pilot of 10 answers first, fix rubric holes,
+bump the version, then discard the pilot labels and start the real set. Any
+rule change after real labelling starts gets a new version number and a note
+on which labels it affects. If more tha one rule applies, list every tag, most serious first.
