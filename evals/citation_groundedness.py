@@ -42,6 +42,15 @@ WORD_NUMBER_PATTERN = re.compile(
     r"\b(" + "|".join(WORD_NUMBERS.keys()) + r")\b", re.IGNORECASE
 )
 
+#Digit groups joined by a space or comma, where every group after the first is exactly 3 digits. e.g. 35,000,000
+GROUPED_NUMBER_PATTERN = re.compile(r"(?<!\d)\d{1,3}(?:[, ]\d{3})+(?!\d)")
+
+#Percent sign (or "per cent"/"percent") seperated from its number by whitespace. e.g. "7 %"
+SPACED_PERCENT_PATTERN = re.compile(r"(\d)\s+(?:%|per\s+cent\b|percent\b)", re.IGNORECASE)
+
+#counts "one" only when it a time unit follows it. Elsewhere, it is a pronoun
+ONE_TIME_UNIT_PATTERN = re.compile(r"\bone\s+(?:year|month|week|day|hour)s?\b", re.IGNORECASE)
+
 def load_chunk_texts(nist_path, eu_path):
     """
     Read both corpus JSONL files and return {chunk_id: text} for every
@@ -60,16 +69,31 @@ def load_chunk_texts(nist_path, eu_path):
 
     return chunk_texts
 
+def remove_group_separators(match):
+    """Turns the matched text '35 000 000' or '35,000,000' into '35000000'"""
+    return re.sub(r"[ ,]", "", match.group())
+
 def extract_numbers(text):
-    """
-    Find every number in a piece of text, whether written as digits
-    ("6") or spelled out as a word ("six"), and return them all as
-    canonical digit strings.
-    """
+    """Finds every number in a piece of text and returns them as canonical strings, 
+    so the same value always has the same spelling
+    
+    Step 1 canonicalises: grouped digits become one number ("35 000 000" and "35,000,000" 
+    becomes "35000000") and "7 %" becomes "7%" 
+    Step 2 extracts: digits, spelled-out numbers and "one" when it is followed
+    by a time unit (e.g. year, month)
+    
+    Limitation: the grouping rule is a heuristic. Two unrelated numbers that happen to sit
+    together (e.g. Article 6, 111 where 6 and 111 are about completely different things) 
+    would be merged into one. That is rare in this corpus"""
+
+    text = GROUPED_NUMBER_PATTERN.sub(remove_group_separators, text)
+    text = SPACED_PERCENT_PATTERN.sub(r"\1%", text)
+
     digit_numbers = NUMBER_PATTERN.findall(text)
     word_matches = WORD_NUMBER_PATTERN.findall(text)
     word_numbers = [WORD_NUMBERS[w.lower()] for w in word_matches]
-    return digit_numbers + word_numbers
+    one_numbers = ["1" for _ in ONE_TIME_UNIT_PATTERN.findall(text)]
+    return digit_numbers + word_numbers + one_numbers
 
 def split_into_sentences(text):
     """Splits answer text into sentence on '.', '!', and '?'. simple heuristic, may missplit on abbrevations like art. 5. to be monitored and changed down the line if deemed neccessary"""
