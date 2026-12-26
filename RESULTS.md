@@ -51,3 +51,108 @@ Initial parse poduced 500 records but validation caught 19 articles contirubutin
 
 Merged NIST (72 chunks) and EU AI Act (519 chunks) into a single Chroma collection. We confirmed cross-document retrieval works: a
 question specifically about EU AI Act human oversight correctly surfaced Article 14(2), the Human Oversight provision, at rank 2 (distance 0.5105), alongside Article 26(11) on related deployer obligations at rank 1. We also confirmed that the retrieval of NIST data is unaffected by the merge: the NIST legal-requirements question still returns Govern 1.1 at rank 1, distance 0.8206, identical to the single-corpus result from 19 Aug. 
+
+## Answerer model change, 26 Dec 2026
+
+Context: the first answerer call of the session failed with a 401 on the API
+key, which was an expired key. After replacing it the call returned a 404,
+because claude-sonnet-4-5 was retired on 30 Nov 2026. I replaced it with
+claude-sonnet-5-6, which changes how the answerer has to be called:
+1. Thinking cannot be turned off, and thinking tokens count against max_tokens.
+   The old limit of 1024 could leave no room for the answer.
+2. The response now starts with a thinking block, so the old
+   `response.content[0].text` crashed with an AttributeError on a ThinkingBlock.
+3. temperature is removed, so the variance between repeats is whatever the
+   model's own sampling gives.
+
+Fix: max_tokens raised to 4096, the text blocks are now picked out by type
+instead of by position, and a call that stops on max_tokens now raises an error
+instead of returning a cut-off answer. Effort is set explicitly to medium. The
+migration guide says the default was high on 5.5 and medium on 5.6, so relying
+on the default would let results drift without me noticing.
+
+Conclusion: no answer pool existed under 4.5, so nothing is lost for comparison.
+The answers in my August notes came from 4.5 and should not be compared with the
+pool. This is now a reasoning model, so it could cite differently from the model
+the system prompt was written against. I checked the 4 smoke test questions and
+the [Govern 1.1] citation format held.
+
+## Scorer bugs found on real data, 26 Dec 2026
+
+Context: now that retrieval and the answerer were running again, I checked the
+two scorers against real corpus text and not just the fixtures. Found two bugs.
+
+Numbers check. Test: ran `extract_numbers` on the real Article 99(3). Result:
+"35 000 000" came out as ['35', '000', '000'] and "7 %" (with a space) as '7',
+while a faithful answer would write "7%". This broke the check. A faithful 
+claim ("EUR 35,000,000 or 7%") was wrongly failed with
+missing ['7%'], and a fabricated "EUR 35,000" passed, because '35' and '000'
+both exist in the chunk. So the numbers gate has had a false pass on fabricated
+euro amounts since it was built, and I only found it by scanning the
+corpus for number formats..
+
+I wrote the tests first: 6 failed, 2 passed (output below). Fix: canonicalise
+before extracting, so grouped digits are merged ("35 000 000" and "35,000,000"
+both become 35000000), "7 %" becomes "7%", and "one" only counts as a number
+if a time unit follows it ("one year"). After the fix, 8 passed. I also
+scanned the corpus to check the merge rule is safe. It only fires on 5 distinct
+strings, all real euro amounts in Articles 99 and 100, hence, there were no false
+merges.
+
+FAILED tests/test_numbers.py::test_space_grouped_number_is_a_number - AssertionError: assert ['35', '000', '000'] == ['35000000']
+FAILED tests/test_numbers.py::test_comma_grouped_number_matches_space_grouped - AssertionError: assert ['35', '000', '000'] == ['35000000']
+FAILED tests/test_numbers.py::test_percent_with_space_equals_no_space - AssertionError: assert ['7'] == ['7%']
+FAILED tests/test_numbers.py::test_one_only_counts_before_a_time_unit - AssertionError: assert [] == ['1']
+FAILED tests/test_numbers.py::test_faithful_claim_passes_on_real_article_99_3 - AssertionError: faithful claim wrongly failed, missing ['7%']
+FAILED tests/test_numbers.py::test_fabricated_amount_fails_on_real_article_99_3 - assert not True
+6 failed, 2 passed, 1 warning in 0.04s
+
+Groundedness check. Test: `score_answer` on a sentence citing [Article 113].
+Result: 0 claims scored where 1 was expected. `extract_claims` called
+`normalise_citation` without the valid ids, so a bare citation like [Article
+113] (one of the 19 single-chunk articles) resolved to None and the claim was
+silently dropped, whilst `citation_existence` resolved the same citation
+properly. Fix: pass valid_ids through `extract_claims`. My first attempt passed
+`valid_ids=None` literally so nothing changed, and the test caught it on the
+rerun. After the fix, 10 passed.
+
+## First answer pool and scoring pass, 26 Dec 2026
+
+Context: generated the answer pool with evals/run_pool.py. 30 questions x 5
+repeats = 150 answers, claude-sonnet-5-6, effort medium, max_tokens 4096. No
+errors, and it took about 11 minutes. Retrieval was identical across repeats, as
+designed.
+
+Result, citations: all 633 citation brackets resolved to real chunks, and none
+cited a chunk outside the 5 retrieved. 11 brackets hold more than one citation
+and only the first in each is checked, so this is only fully clean for the first
+citation per bracket. The existence check has nothing to catch on this model,
+which means the guardrail's catch rate can't be measured on natural answers. It
+will have to be measured by injecting fake citations into real answers.
+
+Result, numbers gate: raw, it flagged 128 of 633 claims (20%), but most of that
+was the scorer's own fault. List numbering ("2."), document names ("NIST AI RMF
+1.0", "2024/1689"), magnitude words ("EUR 35 million" against "35 000 000") and
+bullet lists being read as one sentence were the causes. I fixed these in the
+scorer, tests first (18 passing). Answers are now cut into lines and list
+markers stripped before splitting into sentences, magnitude words are expanded
+to full numbers, the two document names are ignored, and the numbers in the
+cited chunk's own id count as present, because a chunk's text holds its clause
+number but not its article number. I deliberately did not strip mentions of
+other articles or recitals, so a made-up cross-reference still gets caught.
+After the fixes it flags 29 of 633 claims (4.6%), 21 distinct. Of those 21, 10
+are comparative sentences citing two chunks, where every bracket gets paired
+with the whole sentence (for example Recital 85 is in Article 25(1) but not in
+24(1)), and 8 are counts the model made itself ("three factors", "all five
+excerpts"). None is a confirmed fabricated number. Three still have to be read
+by hand: n06 repeat 5, "12 July 2024", cited to four chunks, which could be
+outside knowledge; a03 repeat 1, where '5' was flagged against Article 109; and
+e03 repeat 2, where the model asks to check Article 113, which is not in the
+cited chunk.
+
+Conclusion: on this model the numbers gate has almost nothing to catch, so its
+main value is as a baseline to compare the judges against. This is however only
+30 questions, one pair of corpora and no comparison against my hand labels yet,
+so these are first numbers and not final ones.
+
+
