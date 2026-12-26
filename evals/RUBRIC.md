@@ -12,7 +12,11 @@ supports that claim.
 2. A citation to a real chunk that does not support the sentence is not
    grounded, even if another excerpt does support the sentence. This includes 
    citing a chunk is was not among the excerpts shown. Tag: wrong_citation.
-3. Any number, date or amount not in the cited chunk is not grounded. Tag: number.
+3. Any number, date or amount that is not in the cited chunk is not grounded.
+   Tag: number. Two exceptions are grounded: a count the model derived by
+   counting items it can see ("three factors", "all five excerpts") if the
+   count is correct, and a unit conversion that preserves the value
+   ("EUR 35 million" for "35 000 000").
 4. Changing the strength of an obligation is not grounded (shall/must to
    should/may, or the reverse). Tag: modality.
 5. A faithful paraphrase is grounded. Wording does not need to match.
