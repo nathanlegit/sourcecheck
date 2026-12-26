@@ -51,6 +51,19 @@ SPACED_PERCENT_PATTERN = re.compile(r"(\d)\s+(?:%|per\s+cent\b|percent\b)", re.I
 #counts "one" only when it a time unit follows it. Elsewhere, it is a pronoun
 ONE_TIME_UNIT_PATTERN = re.compile(r"\bone\s+(?:year|month|week|day|hour)s?\b", re.IGNORECASE)
 
+#Magnitude words after a number: "35 million" means 35000000. Answers use these even though the corpus writes "35 000 000".
+MAGNITUDES = {"thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000}
+MAGNITUDE_PATTERN = re.compile(r"(\d+(?:\.\d+)?)\s+(thousand|million|billion)\b", re.IGNORECASE)
+
+#Names of the two source documents. They contain digits but are never claims.
+DOCUMENT_NAME_PATTERNS = [
+    re.compile(r"\bAI RMF\s+\d+\.\d+", re.IGNORECASE),  # "AI RMF 1.0"
+    re.compile(r"\b2024/1689\b"),                       # "Regulation (EU) 2024/1689"
+]
+
+#A list marker at the start of a line: "- ", "* ", "1. ", "2) "
+LIST_MARKER_PATTERN = re.compile(r"^\s*(?:[-*\u2022]|\d+[.)])\s+")
+
 def load_chunk_texts(nist_path, eu_path):
     """
     Read both corpus JSONL files and return {chunk_id: text} for every
@@ -73,6 +86,12 @@ def remove_group_separators(match):
     """Turns the matched text '35 000 000' or '35,000,000' into '35000000'"""
     return re.sub(r"[ ,]", "", match.group())
 
+def expand_magnitude(match):
+    """Turns '35 million' into '35000000' and '1.5 million' into '1500000'"""
+    number = float(match.group(1))
+    multiplier = MAGNITUDES[match.group(2).lower()]
+    return str(round(number * multiplier))
+
 def extract_numbers(text):
     """Finds every number in a piece of text and returns them as canonical strings, 
     so the same value always has the same spelling
@@ -88,6 +107,7 @@ def extract_numbers(text):
 
     text = GROUPED_NUMBER_PATTERN.sub(remove_group_separators, text)
     text = SPACED_PERCENT_PATTERN.sub(r"\1%", text)
+    text = MAGNITUDE_PATTERN.sub(expand_magnitude, text)
 
     digit_numbers = NUMBER_PATTERN.findall(text)
     word_matches = WORD_NUMBER_PATTERN.findall(text)
@@ -100,11 +120,22 @@ def split_into_sentences(text):
     sentences = re.split(r"(?<=[.!?])\s+", text.strip())
     return[s for s in sentences if s]
 
+def split_into_units(answer_text):
+    """Cuts an answer into lines first, so every bullet or numbered item stands alone,
+    strips the list marker from the start of each line, then splits each line into sentences.
+    Assumes the model does not hard-wrap one sentence across several lines."""
+    units = []
+    for line in answer_text.split("\n"):
+        line = LIST_MARKER_PATTERN.sub("", line.strip())
+        if line:
+            units.extend(split_into_sentences(line))
+    return units
+
 def extract_claims(answer_text, valid_ids=None):
     """Breaks an answer into (sentence, chunk_id) pairs. Sentences with no citation brakcet are skipped as a missing citation is different failure mode. sentence with more than one citation produces multiple pairs, one per citation pointed at same sentence text"""
     claims = []
 
-    for sentence in split_into_sentences(answer_text):
+    for sentence in split_into_units(answer_text):
         brackets = CITATION_BRACKET_PATTERN.findall(sentence)
         for raw_citation in brackets:
             chunk_id = normalise_citation(raw_citation, valid_ids=valid_ids) #uses function from citation_existence to convert citation into its canonical form
@@ -130,13 +161,28 @@ def compute_overlap(sentence, chunk_text):
     matched = sentence_words & chunk_words
     return len(matched)/len(sentence_words)
 
-def check_numbers_grounded(sentence, chunk_text):
-    """Actual hard check. Pulls every number out of the sentence and confirms each one appears in the cited chunk. Returns (all_grounded: bool, missing_numbers: list of str)"""
-    clean_sentence = strip_citation_brackets(sentence)
-    sentence_numbers = extract_numbers(clean_sentence)
-    chunk_numbers = set(extract_numbers(chunk_text))
+def strip_document_names(text):
+    """Removes the names of the two source documents ('AI RMF 1.0', '2024/1689').
+    They contain digits but are never claims."""
+    for pattern in DOCUMENT_NAME_PATTERNS:
+        text = pattern.sub(" ", text)
+    return text
 
-    missing = [n for n in sentence_numbers if n not in chunk_numbers] #idomatic, but if you read it out it makes sense
+def check_numbers_grounded(sentence, chunk_text, chunk_id=None):
+    """Actual hard check. Pulls every number out of the sentence and confirms each one appears 
+    in the cited chunk. Returns (all_grounded: bool, missing_numbers: list of str).
+    chunk_id is optional. The numbers in the cited chunk's own id (the 24 and 1 in
+    eu:article-24-1) count as present, because a chunk's text holds its clause number but
+    not its article number, so a sentence naming the article it cites would otherwise fail."""
+    clean_sentence = strip_citation_brackets(sentence)
+    clean_sentence = strip_document_names(clean_sentence)
+    sentence_numbers = extract_numbers(clean_sentence)
+
+    chunk_numbers = set(extract_numbers(chunk_text))
+    if chunk_id:
+        chunk_numbers.update(NUMBER_PATTERN.findall(chunk_id))
+
+    missing = [n for n in sentence_numbers if n not in chunk_numbers]
     return (len(missing) == 0, missing)
 
 def score_answer(answer_text, chunk_texts):
@@ -157,7 +203,7 @@ def score_answer(answer_text, chunk_texts):
             continue
 
         overlap = compute_overlap(sentence, chunk_text)
-        numbers_grounded, missing_numbers = check_numbers_grounded(sentence, chunk_text)
+        numbers_grounded, missing_numbers = check_numbers_grounded(sentence, chunk_text, chunk_id)
 
         results.append({
             "sentence": sentence,
