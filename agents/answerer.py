@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv() #reads .env and populated os.environ
 client = Anthropic() #looks for the anthropic api key in the environment on its own
 
-MODEL = "claude-sonnet-4-5" 
+MODEL = "claude-sonnet-5-6" 
 SYSTEM_PROMPT = Path("prompts/answerer_system.md").read_text(encoding="utf-8")
 
 def build_user_prompt(question: str, chunks: list[dict]) -> str:
@@ -22,14 +22,26 @@ def answer(question: str, chunks: list[dict]) -> str:
     """Calls the Anthropic Client using the user prompt and generates an output"""
     user_prompt = build_user_prompt(question, chunks)
 
-    response = client.messages.create( #Anthropic's Messages API documentation
+    response = client.messages.create(
         model = MODEL,
-        max_tokens = 1024,
+        max_tokens = 4096,
+        thinking = {"type": "adaptive"},
+        output_config = {"effort": "medium"},
         system = SYSTEM_PROMPT,
         messages = [{"role": "user", "content": user_prompt}],
     )
 
-    return response.content[0].text #Claude's response comes back as a list of content blocks, so we need to refernece index 0 to and .text to pull the actual string out of the list
+    if response.stop_reason == "max_tokens":
+        raise RuntimeError("Answer truncated by max_tokens, raise the token limit.")
+
+    #response.content is a list of typed blocks. With thinking on, a "thinking" block comes first, we we only keep the "text" blocks and join them
+
+    text_parts = []
+    for block in response.content:
+        if block.type == "text":
+            text_parts.append(block.text)
+    return "".join(text_parts)
+
 
 if __name__ == "__main__":
     from retriever import retrieve
