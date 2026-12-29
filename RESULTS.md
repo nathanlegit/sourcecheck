@@ -211,3 +211,32 @@ again under v2.
 Conclusion: The pilot found a gap in the rubric. This is however only 10
 answers, mostly declines, so the harder rules (number, modality, wrong citation)
 have not been tested yet.
+
+## First 50 hand labels, 29 Dec 2026
+
+Context: Labelled the first 50 answers of the sample (19 normal, 22 edge, 9
+adversarial) under rubric v2, blind to the category, the scorer flags and any
+judge. Median time was 104 seconds a label, 116 in the first 25 and 103 in the
+second, so no sign of rushing near the end.
+
+Result: My blind labels were 46 grounded and 4 not grounded. Three of the four
+were e08 (orders 4, 6 and 20), where I objected to "the only mention of recovery
+concerns previously unknown risks". The fourth was n07 r4 (order 26), for
+grouping 62(1) under "core obligations" and leaving out Article 1(2). I tagged
+all four as modality, which was a misreading of the tag, since none of them
+changes shall/should/may.
+
+Fix: Went through the four with Claude after labelling. In e08 the word
+"recover" only appears in Manage 2.3, so the model's sentence is true of the
+excerpts and I had mixed up response and recovery. In n07 every sentence is
+supported, and the grouping and the missing Article 1(2) are quality points
+under rule 10. I relabelled all four as grounded with the new --redo option in
+label_answers.py. The original rows are still in labels.jsonl, and the later row
+overwrites the former. 
+
+Conclusion: All 50 of the corrected labels are grounded, so there is no natural
+not-grounded class in this half and kappa cannot be measured on it alone. Judge
+agreement on failures will need injected faults, reported separately from the
+natural answers. This is however a corrected set, not a blind one: the four
+changes were made after hearing Claude's view, so I will report judge agreement
+against both the blind and the corrected labels.

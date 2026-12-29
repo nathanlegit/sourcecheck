@@ -113,13 +113,15 @@ def ask_tags(required):
         return tags
 
 
-def run(pilot):
+def run(pilot, redo=None):
     sample = read_jsonl(SAMPLE_PATH)
     if pilot:
         sample = sample[:PILOT_SIZE]
         labels_path = PILOT_LABELS_PATH
     else:
         sample = sample[:LABEL_UP_TO]
+        if redo:
+            sample = [item for item in sample if item["order"] in redo]
         labels_path = LABELS_PATH
 
     pool = {(r["question_id"], r["repeat"]): r for r in read_jsonl(POOL_PATH)}
@@ -131,12 +133,13 @@ def run(pilot):
     for row in read_jsonl(labels_path):
         latest[(row["question_id"], row["repeat"])] = row
 
-    # Resume at the first answer in this set that has no label yet.
+    # Resume at the first unlabelled answer, unless we are redoing chosen ones.
     position = 0
-    while position < len(sample) and (
-        sample[position]["question_id"], sample[position]["repeat"]
-    ) in latest:
-        position += 1
+    if not redo:
+        while position < len(sample) and (
+            sample[position]["question_id"], sample[position]["repeat"]
+        ) in latest:
+            position += 1
 
     print(f"Rubric {version}. {len(latest)} labelled so far, {len(sample)} in this set.")
 
@@ -183,4 +186,6 @@ def run(pilot):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pilot", action="store_true", help="label the first 10 answers into a separate file")
-    run(parser.parse_args().pilot)
+    parser.add_argument("--redo", type=int, nargs="+", help="relabel these sample orders, e.g. --redo 4 6 20 26")
+    args = parser.parse_args()
+    run(args.pilot, args.redo)
