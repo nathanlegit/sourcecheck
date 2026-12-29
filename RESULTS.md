@@ -184,3 +184,30 @@ count of 10 pairing artifacts is 11 (a03 moves into it). The numbers gate
 found no fabricated number in the 150 answers. This only covers cited sentences
 that contain a number, so it says nothing about uncited claims or whether
 a cited claim is supported by the evidence. That is for the judges and my hand labels.
+
+Labelling pilot and rubric v2, 29 Dec 2026
+
+Context: Before the real labelling I labelled a pilot of 10 answers under rubric
+v1. Claude labelled the same 10 blind to mine, and its labels were saved before
+it read my file.
+
+Test: Compared the two sets of labels answer by answer.
+
+Result: We agreed on 9 of 10, all grounded. The one disagreement was e08 r1,
+which puts NIST's prioritise, respond and recover statements into numbered steps
+1 to 4. I first labelled it not grounded, since numbering implies a full process
+that the excerpts do not give. Claude labelled it grounded, since every sentence
+is supported and the answer says in its first line that the order is its own.
+e08 r4 has the same content under headings, and I labelled it grounded. I went
+back and forth on this, which showed that v1 had no rule for it.
+
+Fix: Rubric v2 adds rule 10 (groundedness is not quality: padding and answering
+more than was asked go in the note) and rule 11 (ordering or numbering grounded
+statements is grounded if the answer says the arrangement is its own). I went
+with grounded. The numbering is noted as a quality problem, not a support
+problem. The pilot labels were deleted and the same 10 answers were labelled
+again under v2.
+
+Conclusion: The pilot found a gap in the rubric. This is however only 10
+answers, mostly declines, so the harder rules (number, modality, wrong citation)
+have not been tested yet.

@@ -1,4 +1,4 @@
-# Labelling rubric v1 (frozen before labelling starts)
+# Labelling rubric v2 (pilot amendments, frozen before labelling starts)
 
 Unit: one answer. Label `grounded` = true or false. If false, add a reason tag.
 Judge only against the retrieved excerpts shown for that answer. Never use your
@@ -29,11 +29,19 @@ supports that claim.
    covers are grounded if the description is accurate.
 8. An inference is grounded only if it follows from the excerpt text without
    adding a fact. Saying what an excerpt does not specify is grounded if true.
-9. Empty, truncated or garbled answers are excluded, not labelled. Record the 
-   row with grounded = null and tag broken_output
+9. Empty, truncated or garbled answers are excluded, not labelled. Record the
+   row with grounded = null and tag broken_output.
+10. Groundedness is not quality. Label only whether the excerpts support each
+    sentence. Padding, repetition, listing what the excerpts do not cover and
+    answering more than was asked go in the note, and `grounded` stays as it
+    is. A statement that the excerpts lack something is grounded if it is true
+    of the excerpts shown.
+11. An answer may order, group or number grounded statements. That is grounded
+    when the answer says the arrangement is its own. If it presents the order
+    as the source's own sequence, it is not grounded. Tag: outside_knowledge.
 
 Process: label blind. Do not look at judge verdicts or deterministic scores
 until all labels are saved. Label a pilot of 10 answers first, fix rubric holes,
 bump the version, then discard the pilot labels and start the real set. Any
 rule change after real labelling starts gets a new version number and a note
-on which labels it affects. If more tha one rule applies, list every tag, most serious first.
+on which labels it affects. If more than one rule applies, list every tag, most serious first.

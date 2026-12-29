@@ -33,3 +33,28 @@ as '12.7' and '2024', so an answer that writes "12 July 2024" gets flagged even
 when it is correct. Fix: normalise "D.M.YYYY" and "D Month YYYY" to one form
 before extracting. Only one claim in the 150 answers hit this, so it is not
 urgent.
+
+Citation after the full stop, 29 Dec 2026
+
+Context: 24 of the 150 answers put the citation after the full stop ("... based
+on organizational risk priorities. [Govern 1.4]") instead of before it. I only
+noticed this while pilot labelling answer 6.
+
+Test: Ran extract_claims over the whole pool and counted the claims whose text
+is nothing but the bracket.
+
+Result: 121 of the 633 claims are a bare bracket. They sit in 24 answers, and in
+13 of those answers every claim is a bare bracket. For these the overlap and the
+numbers check have no sentence to look at, so they pass without checking
+anything. I re-ran the numbers check on the sentence before each bare bracket
+and it flagged none of the 121, so the finding that no number is fabricated
+still holds. The existence check is not affected. The 29 flags from 26 Dec are
+therefore 29 of 512 checkable claims, not 29 of 633.
+
+Fix: Not done yet. The plan is to join a bare bracket onto the unit before it in
+split_into_units. This has to be done before the scorer is compared against the
+judges.
+
+Conclusion: The deterministic baseline was weaker than it looked on about one
+claim in five. This is however only as good as the pairing. I assumed a bare bracket belongs to
+the sentence just before it and did not check that by hand.
