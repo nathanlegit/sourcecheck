@@ -120,15 +120,32 @@ def split_into_sentences(text):
     sentences = re.split(r"(?<=[.!?])\s+", text.strip())
     return[s for s in sentences if s]
 
+def is_bare_citation(text):
+    """True when a piece is only citation brackets plus punctuation or bold markers,
+    e.g. '[Govern 1.4]' or '[Article 5].' These come from answers that put the
+    citation after the full stop."""
+    leftover = CITATION_BRACKET_PATTERN.sub("", text)
+    return leftover.strip(" .,;:*") == ""
+
 def split_into_units(answer_text):
     """Cuts an answer into lines first, so every bullet or numbered item stands alone,
     strips the list marker from the start of each line, then splits each line into sentences.
+    A piece that is only a citation ('Sentence. [Govern 1.4]') is joined back onto the
+    sentence before it on the same line. A citation alone on its own line is left as is.
     Assumes the model does not hard-wrap one sentence across several lines."""
     units = []
     for line in answer_text.split("\n"):
         line = LIST_MARKER_PATTERN.sub("", line.strip())
-        if line:
-            units.extend(split_into_sentences(line))
+        if not line:
+            continue
+
+        merged = []
+        for sentence in split_into_sentences(line):
+            if merged and is_bare_citation(sentence):
+                merged[-1] = merged[-1] + " " + sentence
+            else:
+                merged.append(sentence)
+        units.extend(merged)
     return units
 
 def extract_claims(answer_text, valid_ids=None):

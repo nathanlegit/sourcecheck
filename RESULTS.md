@@ -240,3 +240,24 @@ agreement on failures will need injected faults, reported separately from the
 natural answers. This is however a corrected set, not a blind one: the four
 changes were made after hearing Claude's view, so I will report judge agreement
 against both the blind and the corrected labels.
+
+Bare-bracket fix and rescore, 29 Dec 2026
+
+Context: The FUTURE.md entry from today found 121 of the 633 claims were only a
+citation bracket, because 24 answers put the citation after the full stop.
+
+Test: Wrote two tests first, one that the claim keeps its sentence and one that
+a fabricated 9% before a trailing citation is caught. Both failed (2 failed, 18
+passed).
+
+Fix: Added is_bare_citation and a merge step in split_into_units that joins a
+bracket-only piece onto the sentence before it on the same line. A bracket alone
+on its own line is left as is. Tests now 20 passed.
+
+Result: Rescored all 150 answers. Bare-bracket claims went from 121 to 0. The
+numbers check still flags the same 29 claims (21 distinct) as on 26 Dec, so the
+121 newly checkable claims added no flags, which matches the hand re-check.
+
+Conclusion: Every extracted claim now has a sentence to check, and the no
+fabricated numbers finding holds on all 633. This is however only the cited
+claims, and brackets on their own line are still not paired with anything.
