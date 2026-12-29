@@ -155,4 +155,32 @@ main value is as a baseline to compare the judges against. This is however only
 30 questions, one pair of corpora and no comparison against my hand labels yet,
 so these are first numbers and not final ones.
 
+## Hand-read of the three unexplained flags, 29 Dec 2026
 
+Context: after the scorer fixes on 26 Dec, 21 distinct claims were still flagged
+by the numbers check. 18 were already explained (10 comparative sentences, 8
+counts the model made itself) and 3 were left to read by hand: n06 repeat 5, a03
+repeat 1 and e03 repeat 2.
+
+Result: n06 repeat 5 was the one I suspected of outside knowledge, the claim "12
+July 2024" cited to Articles 104, 106, 109 and 110. All four chunks contain "OJ
+L, 2024/1689, 12.7.2024", so the model read the date correctly and rewrote it.
+The scorer extracts '12.7' from the chunk and '12' from the answer, so they did
+not match. a03 repeat 1 flagged '5' in "Article 5 of Directive (EU) 2016/797".
+That text is in Article 106, but the bullet cites both Article 109 and Article
+106 and the whole bullet was checked against 109, so it is the same pairing
+problem as the other comparative sentences. e03 repeat 2 flagged '113' because
+the answer says "check Article 113", which is the article the question itself
+asked about. It is not a claim.
+
+n06 is also a retrieval miss. The expected chunk was
+eu:article-113-1, the retriever returned Articles 106, 110, 109, 104 and 112(5),
+and the model correctly declined to answer from what it was given. This is the
+case the retriever/answerer split was built to show: the failure is in
+retrieval and not generation.
+
+Conclusion: none of the 21 flagged claims is a fabricated number, so the 26 Dec
+count of 10 pairing artifacts is 11 (a03 moves into it). The numbers gate
+found no fabricated number in the 150 answers. This only covers cited sentences
+that contain a number, so it says nothing about uncited claims or whether
+a cited claim is supported by the evidence. That is for the judges and my hand labels.

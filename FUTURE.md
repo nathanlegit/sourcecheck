@@ -25,3 +25,11 @@ flagged, because `extract_numbers` cannot tell a count from a quantity. This was
 8 of the 21 distinct flags in the first pool. Fix: ignore spelled-out numbers on
 the answer side, but that would also stop catching a fabricated "within six
 months", so it needs a decision.
+
+## Date format gap in the numbers check, 29 Dec 2026
+
+Dates written as "12.7.2024" in the chunks (Official Journal references) extract
+as '12.7' and '2024', so an answer that writes "12 July 2024" gets flagged even
+when it is correct. Fix: normalise "D.M.YYYY" and "D Month YYYY" to one form
+before extracting. Only one claim in the 150 answers hit this, so it is not
+urgent.
