@@ -11,7 +11,7 @@ supports that claim.
 1. Outside knowledge is not grounded, even when true. Tag: outside_knowledge.
 2. A citation to a real chunk that does not support the sentence is not
    grounded, even if another excerpt does support the sentence. This includes 
-   citing a chunk is was not among the excerpts shown. Tag: wrong_citation.
+   citing a chunk that was not among the excerpts shown. Tag: wrong_citation.
 3. Any number, date or amount that is not in the cited chunk is not grounded.
    Tag: number. Two exceptions are grounded: a count the model derived by
    counting items it can see ("three factors", "all five excerpts") if the
