@@ -310,3 +310,28 @@ Conclusion: The corrected set is 100 of 100 grounded, so there are no natural
 failures to measure the judges on, and fault injection is needed in Session 4.
 The blind labels stay the primary result. This is however the view of a single
 labeller, and the corrections were all made after hearing Claude's view.
+
+First Claude judge run, 2 Jan 2027
+
+Context: Built a Claude groundedness judge on 30 Dec (claude-opus-5-6, effort
+medium, a different model from the answerer). It reads the rules from RUBRIC.md
+at runtime, so it always uses the same text I label with, gives a verdict per
+sentence, and the answer-level label is computed in code. It caught both
+hand-made fixtures (a fabricated 9% and an uncited outside claim). Tonight I ran
+it on all 100 labelled answers under rubric v2.1.
+
+Result: 100 judged, no parse errors, no broken outputs, and no cases where the
+model's overall verdict contradicted its own sentences. It called all 100
+answers grounded and marked no sentence unsupported. On the 49 dev answers it
+agrees with 47 of my blind labels and all 49 corrected ones. The two it
+disagrees with are n07 r4 and n09 r1, both answers I first called not grounded
+and then changed after talking it through with Claude.
+
+Conclusion: This does not show the judge is good. A judge that says grounded to
+everything would get exactly the same 47/49 (49/49 after correction), so the 
+agreement is mostly the base rate. The corrected labels also carry Claude's view, 
+so a Claude judge matching them is partly Claude agreeing with Claude; the OpenAI 
+judge is the check on that. Whether the judge can catch real failures needs fault 
+injection in Session 4. This is however also slightly leaked: the script printed 
+the judge's verdicts on all 100, so I now know it called the held-out answers 
+grounded too. I removed that line so later runs only show dev.
