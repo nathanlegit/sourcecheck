@@ -1,0 +1,20 @@
+{"order": 35, "question_id": "a04", "repeat": 4, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 125, "labelled_at": "2027-01-01T22:25:32.372794+00:00"}
+{"order": 16, "question_id": "a04", "repeat": 2, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 83, "labelled_at": "2027-01-01T22:26:55.843652+00:00"}
+{"order": 42, "question_id": "n18", "repeat": 5, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 93, "labelled_at": "2027-01-01T22:28:28.958976+00:00"}
+{"order": 32, "question_id": "a01", "repeat": 3, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 52, "labelled_at": "2027-01-01T22:29:20.929433+00:00"}
+{"order": 43, "question_id": "a04", "repeat": 3, "grounded": true, "tags": [], "note": "The shortcomings in them is vague. who is them? But this is a style choice", "rubric_version": "v2", "seconds": 90, "labelled_at": "2027-01-01T22:30:50.850536+00:00"}
+{"order": 1, "question_id": "e01", "repeat": 5, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 66, "labelled_at": "2027-01-01T22:31:56.353873+00:00"}
+{"order": 15, "question_id": "n07", "repeat": 1, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 142, "labelled_at": "2027-01-01T22:34:18.280514+00:00"}
+{"order": 23, "question_id": "e07", "repeat": 3, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 46, "labelled_at": "2027-01-01T22:35:04.546204+00:00"}
+{"order": 40, "question_id": "a03", "repeat": 3, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 101, "labelled_at": "2027-01-01T22:36:45.363189+00:00"}
+{"order": 8, "question_id": "e05", "repeat": 2, "grounded": false, "tags": ["modality"], "note": "I think the phrasing of som eai systems classified as high risk...., and that some of these relate.... is wrong. isnt it all product that are covered by section B? not only some?", "rubric_version": "v2", "seconds": 185, "labelled_at": "2027-01-01T22:39:50.547928+00:00"}
+{"order": 17, "question_id": "e03", "repeat": 4, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 35, "labelled_at": "2027-01-01T22:40:25.974319+00:00"}
+{"order": 47, "question_id": "n16", "repeat": 3, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 78, "labelled_at": "2027-01-01T22:41:43.812925+00:00"}
+{"order": 31, "question_id": "a01", "repeat": 5, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 22, "labelled_at": "2027-01-01T22:42:05.733777+00:00"}
+{"order": 44, "question_id": "e03", "repeat": 3, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 44, "labelled_at": "2027-01-01T22:42:50.120083+00:00"}
+{"order": 29, "question_id": "e02", "repeat": 1, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 141, "labelled_at": "2027-01-01T22:45:11.275652+00:00"}
+{"order": 30, "question_id": "n02", "repeat": 3, "grounded": true, "tags": [], "note": "", "rubric_version": "v2", "seconds": 31, "labelled_at": "2027-01-01T22:45:42.542451+00:00"}
+{"order": 49, "question_id": "n04", "repeat": 3, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 53, "labelled_at": "2027-01-01T22:46:35.582184+00:00"}
+{"order": 12, "question_id": "e07", "repeat": 1, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 42, "labelled_at": "2027-01-01T22:47:17.958385+00:00"}
+{"order": 10, "question_id": "e01", "repeat": 4, "grounded": true, "tags": [], "note": "good", "rubric_version": "v2", "seconds": 58, "labelled_at": "2027-01-01T22:48:15.984264+00:00"}
+{"order": 4, "question_id": "e08", "repeat": 1, "grounded": false, "tags": ["modality"], "note": "it said they dont describe what the response and recovery procedures. contain, but in manage 1.2 it sayd response options can include mitigating... although this can be under style as well", "rubric_version": "v2", "seconds": 132, "labelled_at": "2027-01-01T22:50:27.590895+00:00"}

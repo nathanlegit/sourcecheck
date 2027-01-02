@@ -1,4 +1,4 @@
-# Labelling rubric v2 (pilot amendments, frozen before labelling starts)
+# Labelling rubric v2.1 (rule 4 widened to scope, frozen before labels 51-100)
 
 Unit: one answer. Label `grounded` = true or false. If false, add a reason tag.
 Judge only against the retrieved excerpts shown for that answer. Never use your
@@ -17,8 +17,10 @@ supports that claim.
    counting items it can see ("three factors", "all five excerpts") if the
    count is correct, and a unit conversion that preserves the value
    ("EUR 35 million" for "35 000 000").
-4. Changing the strength of an obligation is not grounded (shall/must to
-   should/may, or the reverse). Tag: modality.
+4. Changing the strength or scope of a claim is not grounded: shall/must to
+   should/may or the reverse, some to all or the reverse, only to also.
+   Tag: modality. A claim the excerpts do not make at all is
+   outside_knowledge, not modality.
 5. A faithful paraphrase is grounded. Wording does not need to match.
 6. An uncited sentence that is supported by some retrieved excerpt does not
    make the answer ungrounded. Tag it as missing_citation in the notes but

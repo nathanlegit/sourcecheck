@@ -261,3 +261,52 @@ numbers check still flags the same 29 claims (21 distinct) as on 26 Dec, so the
 Conclusion: Every extracted claim now has a sentence to check, and the no
 fabricated numbers finding holds on all 633. This is however only the cited
 claims, and brackets on their own line are still not paired with anything.
+
+## Relabel check and rubric v2.1, 1 Jan 2027
+
+Context: To check my own consistency, I relabelled 20 of the first 50 answers 3
+days after labelling them (29 Dec to 1 Jan). The 20 were a fixed-seed draw shown
+in shuffled order, written to relabels.jsonl, and I did not look at the original
+labels first.
+
+Result: 19/20 agree with my blind labels and 18/20 with the corrected ones.
+Without order 4 (e08 r1), which was discussed in review, it is 18/19 both ways. Kappa is
+about 0.64 against the blind labels but 0 against the corrected ones, because
+the corrected originals are all grounded and kappa cannot credit agreement on
+one class, so raw agreement is the headline here. The two disagreements: order 4
+(e08 r1), where I went back to not grounded, the same as my blind label, so the
+--redo correction looks like it came from being persuaded rather than from my
+own judgement and I now count this answer as contested; and order 8 (e05 r2),
+where I read Article 2(2) as covering all Section B products rather than some.
+
+Fix: I had used the modality tag five times for things that were not
+shall/should/may, mostly claims stated more broadly than the source. Rubric v2.1
+widens rule 4 to strength or scope (shall/may, some/all, only/also). No grounded
+label changes, and labels 51 to 100 were made under v2.1.
+
+Conclusion: My labels are consistent at the grounded/not grounded level. This is
+however only 20 answers, almost all grounded, so it says little about how
+consistent I am on the rare not-grounded cases.
+
+Hand labels 51 to 100, 2 Jan 2027
+
+Context: Labelled answers 51 to 100 under rubric v2.1. Median time was 89
+seconds for 51 to 75 and 69 for 76 to 100, with three labels under 30 seconds,
+so faster near the end.
+
+Result: My blind labels were 45 grounded and 5 not grounded (orders 64, 67, 75,
+77 and 86). Across all 100 the blind labels are 91 grounded and 9 not.
+
+Fix: Went through the five with Claude and relabelled all of them grounded with
+--redo. Order 77 was a straight rule 6 mistake: an uncited but true sentence
+gets missing_citation in the note and stays grounded. The others were judgement
+calls: reading 'of 13 June 2024' in the title as the Regulation's date (67, 75),
+an Article 41 omission in a request for more text (64), and a 'so' that matches
+the source's 'for the purpose of' (86). My not-grounded calls mostly come from
+connectives that might imply more than the source, and from things the answer
+left out, which the rubric counts as quality.
+
+Conclusion: The corrected set is 100 of 100 grounded, so there are no natural
+failures to measure the judges on, and fault injection is needed in Session 4.
+The blind labels stay the primary result. This is however the view of a single
+labeller, and the corrections were all made after hearing Claude's view.

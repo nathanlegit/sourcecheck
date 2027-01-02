@@ -8,6 +8,7 @@ Blind by design: it never shows the category, the scorer flags or any judge outp
 Run from the repo root:
     uv run python -m evals.label_answers            # real labels, stops at LABEL_UP_TO
     uv run python -m evals.label_answers --pilot    # first 10 answers, separate file
+    uv run python -m evals.label_answers --relabel  # 20 from the first 50, for the consistency check
 
 Labels are appended to a file. If an answer is labelled twice the later label wins,
 so undoing a label just means labelling that answer again. Safe to quit and resume.
@@ -17,6 +18,7 @@ import argparse
 import json
 import re
 import time
+import random
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -24,11 +26,15 @@ SAMPLE_PATH = Path("evals/labels/sample.jsonl")
 POOL_PATH = Path("evals/results/answer_pool.jsonl")
 LABELS_PATH = Path("evals/labels/labels.jsonl")
 PILOT_LABELS_PATH = Path("evals/labels/pilot_labels.jsonl")
+RELABELS_PATH = Path("evals/labels/relabels.jsonl")
 RUBRIC_PATH = Path("evals/RUBRIC.md")
 CORPUS_PATHS = [Path("corpus/parsed/nist.jsonl"), Path("corpus/parsed/eu_ai_act.jsonl")]
 
-LABEL_UP_TO = 50  # raise to 100 for the second batch
+LABEL_UP_TO = 100  # raise to 100 for the second batch
 PILOT_SIZE = 10
+FIRST_BATCH = 50
+RELABEL_SIZE = 20
+RELABEL_SEED = 20270101
 TAGS = [
     "outside_knowledge",
     "wrong_citation",
@@ -113,11 +119,16 @@ def ask_tags(required):
         return tags
 
 
-def run(pilot, redo=None):
+def run(pilot, redo=None, relabel=False):
     sample = read_jsonl(SAMPLE_PATH)
     if pilot:
         sample = sample[:PILOT_SIZE]
         labels_path = PILOT_LABELS_PATH
+    elif relabel:
+        # A fixed-seed draw from the first batch, in shuffled order, into its own file.
+        rng = random.Random(RELABEL_SEED)
+        sample = rng.sample(sample[:FIRST_BATCH], RELABEL_SIZE)
+        labels_path = RELABELS_PATH
     else:
         sample = sample[:LABEL_UP_TO]
         if redo:
@@ -187,5 +198,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pilot", action="store_true", help="label the first 10 answers into a separate file")
     parser.add_argument("--redo", type=int, nargs="+", help="relabel these sample orders, e.g. --redo 4 6 20 26")
+    parser.add_argument("--relabel", action="store_true", help="relabel a fixed draw of 20 from the first 50, into relabels.jsonl")
     args = parser.parse_args()
-    run(args.pilot, args.redo)
+    run(args.pilot, args.redo, args.relabel)
